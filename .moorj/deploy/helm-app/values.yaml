@@ -1,0 +1,17 @@
+frontend:
+  image: registry.moorj.cloud:13443/levon-gevorgyan-af/example-with-i18n-next-intl-live
+  port: 3000
+  servicePort: 80
+  replicas: 2
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+      ephemeral-storage: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+      ephemeral-storage: "1Gi"
+gateway:
+  hostnames:
+    frontend: example-with-i18n-next-intl-arkrxv.moorj.dev

@@ -1,0 +1,26 @@
+name: Live deployment
+on:
+  push:
+    branches: ["moorj-main", "main"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ vars.MOORJ_LIVE_MOORJ_NAMESPACE }}
+  cancel-in-progress: false
+jobs:
+  build:
+    uses: ./.github/workflows/moorj-app-deployment-build.yml
+    with:
+      IMAGE_REPOSITORY: registry.moorj.cloud:13443/levon-gevorgyan-af/example-with-i18n-next-intl-live
+    secrets:
+      REGISTRY_USERNAME: ${{ secrets.MOORJ_LIVE_REGISTRY_USERNAME }}
+      REGISTRY_PASSWORD: ${{ secrets.MOORJ_LIVE_REGISTRY_PASSWORD }}
+  deploy:
+    needs: build
+    uses: ./.github/workflows/moorj-app-deployment-deploy.yml
+    with:
+      NAMESPACE: ${{ vars.MOORJ_LIVE_MOORJ_NAMESPACE }}
+      IMAGE_REPOSITORY: registry.moorj.cloud:13443/levon-gevorgyan-af/example-with-i18n-next-intl-live
+    secrets:
+      KUBE_CONFIG: ${{ secrets.MOORJ_LIVE_KUBE_CONFIG }}

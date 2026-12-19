@@ -1,0 +1,35 @@
+name: Moorj app deploy
+on:
+  workflow_call:
+    inputs:
+      NAMESPACE: { type: string, required: true }
+      IMAGE_REPOSITORY: { type: string, required: true }
+    secrets:
+      KUBE_CONFIG: { required: true }
+defaults:
+  run:
+    shell: bash
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-24.04
+    env:
+      NAMESPACE: ${{ inputs.NAMESPACE }}
+      IMAGE_REPOSITORY: ${{ inputs.IMAGE_REPOSITORY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up kubeconfig
+        run: |
+          set -euo pipefail
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > kubeconfig
+          echo "KUBE_CONFIG=$(pwd)/kubeconfig" >> "$GITHUB_ENV"
+      - name: Set image tag
+        run: echo "IMAGE_TAG=${GITHUB_SHA:0:8}" >> "$GITHUB_ENV"
+      - name: Deploy application
+        run: |
+          set -euo pipefail
+          helm upgrade --install moorj-app .moorj/deploy/helm-app \
+            --kubeconfig "$KUBE_CONFIG" \
+            --namespace "$NAMESPACE" \
+            --wait \
+            --set-string "frontend.image=$IMAGE_REPOSITORY:$IMAGE_TAG"

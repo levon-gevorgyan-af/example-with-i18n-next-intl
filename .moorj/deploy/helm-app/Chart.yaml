@@ -1,0 +1,4 @@
+apiVersion: v2
+name: moorj-app
+type: application
+version: 0.1.0

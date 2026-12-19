@@ -1,0 +1,36 @@
+name: Moorj app build
+on:
+  workflow_call:
+    inputs:
+      IMAGE_REPOSITORY: { type: string, required: true }
+    secrets:
+      REGISTRY_USERNAME: { required: true }
+      REGISTRY_PASSWORD: { required: true }
+defaults:
+  run:
+    shell: bash
+env:
+  REGISTRY_HOST: registry.moorj.cloud:13443
+jobs:
+  build-frontend:
+    name: Build frontend
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set image tag
+        run: echo "IMAGE_TAG=${GITHUB_SHA:0:8}" >> "$GITHUB_ENV"
+      - name: Log in to registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY_HOST }}
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+      - name: Build and push image
+        env:
+          IMAGE_REPOSITORY: ${{ inputs.IMAGE_REPOSITORY }}
+        run: |
+          set -euo pipefail
+          docker buildx build --push \
+            --file ".moorj/deploy/docker/frontend.Dockerfile" \
+            --tag "$IMAGE_REPOSITORY:$IMAGE_TAG" \
+            "."
